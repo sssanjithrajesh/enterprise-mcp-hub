@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Enterprise MCP Hub</title>
+  <style>
+    body { font-family: Georgia, serif; max-width: 880px; margin: 2rem auto; color: #1a1a1a; }
+    table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.9rem; }
+    th, td { border: 1px solid #ccc; padding: 0.35rem 0.5rem; text-align: left; }
+    .ok { background: #e8f5e9; } .no { background: #fce8e6; }
+    pre { background: #111; color: #eee; padding: 1rem; overflow: auto; }
+    label { display: block; margin: 0.4rem 0; }
+    input, select { width: 100%; padding: 0.4rem; }
+    button { padding: 0.5rem 1rem; }
+  </style>
+</head>
+<body>
+  <h1>Enterprise MCP Hub</h1>
+  <p>Four systems, one allow-list. Switch role, call a tool, watch deny vs ok. Text2SQL is a grammar — try <code>DROP TABLE employees</code>.</p>
+
+  <h2>Who can call what</h2>
+  <table>
+    <tr><th>Role</th><th>Tools</th></tr>
+    {% for role, tools in matrix.items() %}
+    <tr><td>{{ role }}</td><td>{{ tools | join(", ") }}</td></tr>
+    {% endfor %}
+  </table>
+
+  <form method="post" action="/call">
+    <label>Role
+      <select name="role">
+        {% for r in roles %}
+        <option value="{{ r }}" {% if r == role %}selected{% endif %}>{{ r }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Tool
+      <select name="tool">
+        {% for t, _a, _ex in tools %}
+        <option value="{{ t }}">{{ t }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Value (question, SQL, name, query, or channel)
+      <input name="value" value="how many employees in Engineering">
+    </label>
+    <label>Extra (note or Slack text)
+      <input name="extra">
+    </label>
+    <button type="submit">Call</button>
+  </form>
+
+  {% if result %}
+  <h2>Result</h2>
+  <pre>{{ result | tojson(indent=2) }}</pre>
+  {% endif %}
+</body>
+</html>

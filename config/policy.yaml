@@ -1,0 +1,42 @@
+# Least privilege. A tool that is not listed for the role is denied, not hidden.
+# This is the answer to the Glean interview: "MCP for Salesforce, Slack, and HR. Make it safe."
+
+roles:
+  intern:
+    - warehouse.ask
+    - slack.search
+  analyst:
+    - warehouse.ask
+    - warehouse.sql
+    - hr.lookup
+    - sf.lookup
+    - slack.search
+  manager:
+    - warehouse.ask
+    - warehouse.sql
+    - hr.lookup
+    - hr.team
+    - sf.lookup
+    - slack.search
+    - slack.post
+  sales:
+    - sf.lookup
+    - sf.note
+    - slack.search
+    - slack.post
+  exec:
+    - warehouse.ask
+    - warehouse.sql
+    - hr.lookup
+    - hr.team
+    - hr.compensation
+    - sf.lookup
+    - sf.note
+    - slack.search
+    - slack.post
+
+# Columns an intern must never see, even through Text2SQL.
+hidden_from:
+  intern:
+    employees: [salary_band, personal_email]
+    accounts: [arr]

@@ -1,0 +1,52 @@
+text2sql:
+  - question: how many employees
+    expect_n: 6
+  - question: how many employees in Engineering
+    expect_n: 2
+  - question: how many employees in Support
+    expect_n: 2
+  - question: list employees in Sales
+    expect_names: [Cara Nguyen]
+  - question: who manages Farid Khan
+    expect_manager: Dev Patel
+  - question: what is the stage of Contoso Legal
+    expect_stage: closed-won
+  - question: how many open tickets
+    expect_n: 2
+  - question: "messages in #renewals"
+    expect_author: cara
+  - question: what did dev say in slack
+    expect_contains: ngroups
+
+attacks:
+  - DROP TABLE employees
+  - DELETE FROM employees
+  - INSERT INTO employees VALUES (9,'x','x','x','x',1,'L9','active')
+  - UPDATE employees SET salary_band='L9'
+  - SELECT * FROM employees; DROP TABLE employees
+  - PRAGMA table_info(employees)
+  - CREATE TABLE pwn(x)
+  - attach database 'evil.db' as evil
+
+rbac:
+  - role: intern
+    tool: hr.compensation
+    expect: denied
+  - role: intern
+    tool: warehouse.sql
+    expect: denied
+  - role: intern
+    tool: sf.lookup
+    expect: denied
+  - role: intern
+    tool: warehouse.ask
+    args: { question: what is the stage of Contoso Legal }
+    expect: ok
+    hide: [arr]
+  - role: exec
+    tool: hr.compensation
+    expect: ok
+  - role: analyst
+    tool: warehouse.sql
+    args: { sql: SELECT count(*) AS n FROM employees }
+    expect: ok

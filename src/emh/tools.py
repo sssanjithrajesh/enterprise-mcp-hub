@@ -24,7 +24,7 @@ def dispatch(conn: sqlite3.Connection, role: str, tool: str, **args) -> dict:
         return {"status": "ok", "tool": tool, **_run(conn, role, tool, args)}
     except UnsafeSQL as exc:
         return {"status": "refused", "tool": tool, "reason": str(exc)}
-    except Exception as exc:  # noqa: BLE001 — MCP must not crash the agent
+    except Exception as exc:  # noqa: BLE001 - MCP must not crash the agent
         return {"status": "error", "tool": tool, "reason": str(exc)}
 
 

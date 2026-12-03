@@ -80,7 +80,8 @@ def run(db: Path) -> dict:
 
     conn.close()
     total = passed + len(failed)
-    return {"passed": passed, "failed": len(failed), "total": total, "accuracy": passed / total if total else 0, "errors": failed}
+    accuracy = passed / total if total else 0
+    return {"passed": passed, "failed": len(failed), "total": total, "accuracy": accuracy, "errors": failed}
 
 
 def main(argv: list[str] | None = None) -> int:

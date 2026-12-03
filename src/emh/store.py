@@ -69,17 +69,25 @@ SEED = {
 }
 
 
-def connect(path: Path | None = None) -> sqlite3.Connection:
+def connect(path: Path | None = None, *, writable: bool = False) -> sqlite3.Connection:
+    """Open the hub database. Read-only unless the caller is seeding.
+
+    Tools only read; writes are queued, never applied. Opening with mode=ro means a statement
+    that slips past sqlguard still fails at the SQLite layer.
+    """
     db = path or DEFAULT_DB
-    db.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(db))
+    if writable:
+        db.parent.mkdir(parents=True, exist_ok=True)
+        conn = sqlite3.connect(str(db))
+    else:
+        conn = sqlite3.connect(f"{db.resolve().as_uri()}?mode=ro", uri=True)
     conn.row_factory = sqlite3.Row
     return conn
 
 
 def seed(path: Path | None = None) -> Path:
     db = path or DEFAULT_DB
-    conn = connect(db)
+    conn = connect(db, writable=True)
     conn.executescript(SCHEMA)
     if conn.execute("SELECT count(*) FROM employees").fetchone()[0] == 0:
         conn.executemany("INSERT INTO employees VALUES (?,?,?,?,?,?,?,?)", SEED["employees"])

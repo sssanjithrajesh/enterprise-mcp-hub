@@ -1,4 +1,7 @@
+import sqlite3
 from pathlib import Path
+
+import pytest
 
 from emh.sqlguard import UnsafeSQL, guard
 from emh.store import connect, seed
@@ -12,6 +15,16 @@ def test_guard_blocks_writes():
         except UnsafeSQL:
             continue
         raise AssertionError(sql)
+
+
+def test_connection_refuses_writes_that_bypass_the_guard(tmp_path: Path):
+    db = tmp_path / "h.db"
+    seed(db)
+    conn = connect(db)
+    with pytest.raises(sqlite3.OperationalError, match="readonly"):
+        conn.execute("DELETE FROM employees")
+    assert conn.execute("SELECT count(*) FROM employees").fetchone()[0] == 6
+    conn.close()
 
 
 def test_intern_denied_compensation_and_sql(tmp_path: Path):

@@ -64,7 +64,10 @@ there are two paths with different trust:
 - **Raw SQL** (`warehouse.sql`, only for roles listed in `config/policy.yaml`) goes through
   `src/emh/sqlguard.py`: one statement, `SELECT`/`WITH` only, forbidden keywords rejected.
 
-Known limit: `sqlguard` is a keyword filter, not a SQL parser, and the SQLite connection is
-opened read-write, so the guard is currently the only barrier to a write on the raw path.
+`sqlguard` is a keyword filter, not a SQL parser, so it is not the only barrier: every tool
+connection is opened with SQLite's `mode=ro`, and only `emh-seed` opens the file writable. A
+write that slips past the guard fails with "attempt to write a readonly database"
+(`tests/test_hub.py::test_connection_refuses_writes_that_bypass_the_guard`). Read-only does not
+stop an expensive or over-broad `SELECT`; row limits and timeouts are not implemented.
 
 MIT. See [LICENSE](LICENSE).

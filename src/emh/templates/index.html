@@ -60,6 +60,7 @@
       {{ result.role or role }} called <code>{{ result.tool or tool }}</code>.</p>
     {% if result.reason %}<p>{{ result.reason }}</p>{% endif %}
     {% if result.records %}
+    {% if result.sql %}<p>The table is the rows this role receives. The SQL below is the query before hidden columns are removed.</p>{% endif %}
     <table>
       <tr>{% for key in result.records[0].keys() %}<th>{{ key }}</th>{% endfor %}</tr>
       {% for row in result.records %}

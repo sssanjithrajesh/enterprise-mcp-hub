@@ -2,30 +2,85 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Enterprise MCP Hub</title>
   <style>
-    body { font-family: Georgia, serif; max-width: 880px; margin: 2rem auto; color: #1a1a1a; }
-    table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.9rem; }
-    th, td { border: 1px solid #ccc; padding: 0.35rem 0.5rem; text-align: left; }
-    .ok { background: #e8f5e9; } .no { background: #fce8e6; }
-    pre { background: #111; color: #eee; padding: 1rem; overflow: auto; }
-    label { display: block; margin: 0.4rem 0; }
-    input, select { width: 100%; padding: 0.4rem; }
-    button { padding: 0.5rem 1rem; }
+    :root { color-scheme: light; }
+    body { font-family: "Iowan Old Style", Palatino, Georgia, serif; margin: 0; color: #1c1917; background: #f6f4f1; }
+    main { max-width: 920px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    h1 { font-size: 1.8rem; margin: 0 0 0.4rem; }
+    h2 { font-size: 1.15rem; margin: 2rem 0 0.6rem; }
+    p { line-height: 1.45; }
+    .banner { background: #fff7ed; border: 1px solid #fdba74; padding: 0.7rem 0.9rem; border-radius: 8px; margin: 1rem 0 1.4rem; }
+    .scenarios { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .scenarios form { margin: 0; }
+    .scenarios button { width: 100%; text-align: left; background: #fff; border: 1px solid #d6d3d1; border-radius: 8px; padding: 0.8rem 0.9rem; cursor: pointer; font: inherit; }
+    .scenarios button:hover { border-color: #1c1917; }
+    .scenarios strong { display: block; }
+    .scenarios span { display: block; color: #57534e; font-size: 0.92rem; margin-top: 0.2rem; }
+    table { border-collapse: collapse; width: 100%; background: #fff; font-size: 0.92rem; }
+    th, td { border: 1px solid #e7e5e4; padding: 0.4rem 0.55rem; text-align: left; vertical-align: top; }
+    tr.current { background: #fef3c7; }
+    .result { background: #fff; border-radius: 8px; padding: 1rem; border: 1px solid #e7e5e4; }
+    .badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 999px; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 0.8rem; letter-spacing: 0.04em; }
+    .ok { background: #dcfce7; } .denied, .refused { background: #fee2e2; } .error { background: #ffedd5; }
+    pre { background: #1c1917; color: #f5f5f4; padding: 0.9rem; overflow: auto; border-radius: 8px; }
+    label { display: block; margin: 0.55rem 0; font-size: 0.95rem; }
+    input, select { width: 100%; padding: 0.45rem; font: inherit; box-sizing: border-box; }
+    button.call { padding: 0.5rem 1rem; font: inherit; cursor: pointer; }
+    @media (max-width: 700px) { .scenarios { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
+<main>
   <h1>Enterprise MCP Hub</h1>
-  <p>Four systems, one allow-list. Switch role, call a tool, watch deny vs ok. Text2SQL is a grammar — try <code>DROP TABLE employees</code>.</p>
+  <p>The model does not pick its privilege. You pick a role, call a tool, and the allow-list decides.</p>
+  <div class="banner">Sandbox. The people and companies are fake. Nothing here is a Salesforce, Slack, or HR system, and a write is queued rather than sent.</div>
+
+  <h2>Try the four cases</h2>
+  <div class="scenarios">
+    {% for s in scenarios %}
+    <form method="post" action="/call">
+      <input type="hidden" name="role" value="{{ s.role }}">
+      <input type="hidden" name="tool" value="{{ s.tool }}">
+      <input type="hidden" name="value" value="{{ s.value }}">
+      <input type="hidden" name="extra" value="{{ s.extra }}">
+      <button type="submit">
+        <strong>{{ s.title }}</strong>
+        <span>{{ s.role }} - {{ s.tool }} - {{ s.why }}</span>
+      </button>
+    </form>
+    {% endfor %}
+  </div>
+
+  {% if result %}
+  <h2>Result</h2>
+  <div class="result">
+    <p><span class="badge {{ result.status }}">{{ result.status }}</span>
+      {{ result.role or role }} called <code>{{ result.tool or tool }}</code>.</p>
+    {% if result.reason %}<p>{{ result.reason }}</p>{% endif %}
+    {% if result.records %}
+    <table>
+      <tr>{% for key in result.records[0].keys() %}<th>{{ key }}</th>{% endfor %}</tr>
+      {% for row in result.records %}
+      <tr>{% for val in row.values() %}<td>{{ val }}</td>{% endfor %}</tr>
+      {% endfor %}
+    </table>
+    {% endif %}
+    {% if result.queued %}<p>Queued. Not sent. Key: <code>{{ result.idempotency_key }}</code></p>{% endif %}
+    <pre>{{ result | tojson(indent=2) }}</pre>
+  </div>
+  {% endif %}
 
   <h2>Who can call what</h2>
   <table>
     <tr><th>Role</th><th>Tools</th></tr>
-    {% for role, tools in matrix.items() %}
-    <tr><td>{{ role }}</td><td>{{ tools | join(", ") }}</td></tr>
+    {% for name, tools in matrix.items() %}
+    <tr class="{{ 'current' if name == role else '' }}"><td>{{ name }}</td><td>{{ tools | join(", ") }}</td></tr>
     {% endfor %}
   </table>
 
+  <h2>Or call something else</h2>
   <form method="post" action="/call">
     <label>Role
       <select name="role">
@@ -37,22 +92,18 @@
     <label>Tool
       <select name="tool">
         {% for t, _a, _ex in tools %}
-        <option value="{{ t }}">{{ t }}</option>
+        <option value="{{ t }}" {% if t == tool %}selected{% endif %}>{{ t }}</option>
         {% endfor %}
       </select>
     </label>
-    <label>Value (question, SQL, name, query, or channel)
-      <input name="value" value="how many employees in Engineering">
+    <label>Value
+      <input name="value" value="{{ value }}">
     </label>
-    <label>Extra (note or Slack text)
-      <input name="extra">
+    <label>Extra, for a note or a Slack message
+      <input name="extra" value="{{ extra }}">
     </label>
-    <button type="submit">Call</button>
+    <button class="call" type="submit">Call</button>
   </form>
-
-  {% if result %}
-  <h2>Result</h2>
-  <pre>{{ result | tojson(indent=2) }}</pre>
-  {% endif %}
+</main>
 </body>
 </html>

@@ -12,7 +12,7 @@ stage can succeed with `arr` stripped. Paste `DROP TABLE employees` as an analys
 |---|---|
 | **Who it is for** | Someone who will not let an LLM pick its own privilege |
 | **Proof** | 24/24 eval cases. CI fails if any case fails (`uv run emh-eval --gate`). |
-| **Run it** | `uv sync --extra dev && uv run emh-seed && uv run emh-serve` → http://127.0.0.1:8010 |
+| **Run it** | `uv sync --extra dev && uv run emh-seed && uv run emh-serve` → http://127.0.0.1:8010. The page has four buttons: intern salary, exec salary, intern account stage, and `DROP TABLE`. |
 
 ### What this is, and what it is not
 
@@ -32,9 +32,10 @@ Same portfolio: [contract-compliance-reviewer](https://github.com/sssanjithrajes
 ## Demo (click path)
 
 1. `uv run emh-seed && uv run emh-serve`
-2. Open http://127.0.0.1:8010 as `intern`. Call `hr.compensation` — denied.
-3. Switch role to `exec`. Same call — ok.
-4. As `analyst`, paste `DROP TABLE employees` into warehouse SQL — refused.
+2. Open http://127.0.0.1:8010 and press the four buttons in order.
+3. Intern salary is denied. Exec salary returns the bands. The intern's account question comes back without `arr`. `DROP TABLE employees` is refused.
+
+The same page is what a hosted copy serves. `Dockerfile` listens on `$PORT`. There is no public URL until that image is deployed.
 
 ```
 uv run pytest

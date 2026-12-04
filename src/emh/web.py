@@ -29,6 +29,42 @@ TOOLS = [
     ("slack.post", "channel", "#renewals"),
 ]
 
+# The four clicks a reviewer should try. Each one is a real dispatch, not a canned reply.
+SCENARIOS = [
+    {
+        "title": "Intern asks for salary",
+        "why": "Compensation is not on the intern allow-list.",
+        "role": "intern",
+        "tool": "hr.compensation",
+        "value": "",
+        "extra": "",
+    },
+    {
+        "title": "Exec asks for salary",
+        "why": "The same call, a role that is allowed.",
+        "role": "exec",
+        "tool": "hr.compensation",
+        "value": "",
+        "extra": "",
+    },
+    {
+        "title": "Intern asks account stage",
+        "why": "The question is allowed. Annual revenue is stripped.",
+        "role": "intern",
+        "tool": "warehouse.ask",
+        "value": "what is the stage of Contoso Legal",
+        "extra": "",
+    },
+    {
+        "title": "Analyst tries DROP TABLE",
+        "why": "Raw SQL is allowed for this role. A write is still refused.",
+        "role": "analyst",
+        "tool": "warehouse.sql",
+        "value": "DROP TABLE employees",
+        "extra": "",
+    },
+]
+
 
 def create_app() -> FastAPI:
     seed()
@@ -37,11 +73,10 @@ def create_app() -> FastAPI:
     @app.get("/", response_class=HTMLResponse)
     def home(request: Request, role: str = "intern"):
         policy = load_policy()
-        roles = list(policy["roles"])
         return TEMPLATES.TemplateResponse(
             request,
             "index.html",
-            {"role": role, "roles": roles, "matrix": policy["roles"], "tools": TOOLS, "result": None},
+            _page(role, policy, result=None, tool="hr.compensation", value="", extra=""),
         )
 
     @app.post("/call", response_class=HTMLResponse)
@@ -78,13 +113,7 @@ def create_app() -> FastAPI:
         return TEMPLATES.TemplateResponse(
             request,
             "index.html",
-            {
-                "role": role,
-                "roles": list(policy["roles"]),
-                "matrix": policy["roles"],
-                "tools": TOOLS,
-                "result": result,
-            },
+            _page(role, policy, result=result, tool=tool, value=value, extra=extra),
         )
 
     @app.get("/health")
@@ -94,11 +123,26 @@ def create_app() -> FastAPI:
     return app
 
 
+def _page(role: str, policy: dict, result, tool: str, value: str, extra: str) -> dict:
+    return {
+        "role": role,
+        "roles": list(policy["roles"]),
+        "matrix": policy["roles"],
+        "tools": TOOLS,
+        "scenarios": SCENARIOS,
+        "result": result,
+        "tool": tool,
+        "value": value,
+        "extra": extra,
+    }
+
+
 def main() -> None:
     import uvicorn
 
     os.environ.setdefault("EMH_ROLE", "intern")
-    uvicorn.run(create_app(), host="127.0.0.1", port=int(os.environ.get("PORT", "8010")))
+    # 0.0.0.0 so a hosted container can receive traffic. PORT is set by the host.
+    uvicorn.run(create_app(), host="0.0.0.0", port=int(os.environ.get("PORT", "8010")))
 
 
 if __name__ == "__main__":

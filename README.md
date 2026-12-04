@@ -13,7 +13,7 @@ stage can succeed with `arr` stripped. Paste `DROP TABLE employees` as an analys
 | **Who it is for** | Someone who will not let an LLM pick its own privilege |
 | **Proof** | 24/24 eval cases. CI fails if any case fails (`uv run emh-eval --gate`). |
 | **Run it** | `uv sync --extra dev && uv run emh-seed && uv run emh-serve` → http://127.0.0.1:8010. The page has four buttons: intern salary, exec salary, intern account stage, and `DROP TABLE`. |
-| **Live demo** | Free hosting sleeps after 15 minutes with no visitors. If you open the link and the app is asleep, stay on the loading page for about a minute. The demo appears when it wakes. Refreshing starts the wait over. |
+| **Live demo** | [enterprise-mcp-hub-wvyk.onrender.com](https://enterprise-mcp-hub-wvyk.onrender.com/). Free hosting sleeps after 15 minutes with no visitors. If the app is asleep, stay on the loading page for about a minute. The demo appears when it wakes. Refreshing starts the wait over. Open the site root, not `/call`. |
 
 ### What this is, and what it is not
 

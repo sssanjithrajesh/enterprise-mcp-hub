@@ -13,6 +13,7 @@ stage can succeed with `arr` stripped. Paste `DROP TABLE employees` as an analys
 | **Who it is for** | Someone who will not let an LLM pick its own privilege |
 | **Proof** | 24/24 eval cases. CI fails if any case fails (`uv run emh-eval --gate`). |
 | **Run it** | `uv sync --extra dev && uv run emh-seed && uv run emh-serve` → http://127.0.0.1:8010. The page has four buttons: intern salary, exec salary, intern account stage, and `DROP TABLE`. |
+| **Live demo** | Free hosting sleeps after 15 minutes with no visitors. If you open the link and the app is asleep, stay on the loading page for about a minute. The demo appears when it wakes. Refreshing starts the wait over. |
 
 ### What this is, and what it is not
 
@@ -35,7 +36,7 @@ Same portfolio: [contract-compliance-reviewer](https://github.com/sssanjithrajes
 2. Open http://127.0.0.1:8010 and press the four buttons in order.
 3. Intern salary is denied. Exec salary returns the bands. The intern's account question comes back without `arr`. `DROP TABLE employees` is refused.
 
-The same page is what a hosted copy serves. `Dockerfile` listens on `$PORT`. There is no public URL until that image is deployed.
+The same page is what a hosted copy serves. `Dockerfile` listens on `$PORT`. The live link belongs in the table above. If that copy has been idle, the first open takes about a minute while the host wakes it.
 
 ```
 uv run pytest
